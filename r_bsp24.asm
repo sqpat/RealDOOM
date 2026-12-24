@@ -537,10 +537,44 @@ do_divide:
 
 ; destroys si/di internally, but we dont care here.
 
-call  div48_32_BSPLocal_ ; internally does push pop of di/bp but not si
 
+IF REQUIRE_FPU EQ 1
 
-mov   dx, es      ; retrieve q1
+; inlined
+
+  PUSH   CX
+  PUSH   BX
+  XCHG   AX, CX 
+  XCHG   AX, DX
+  CWD
+  PUSH   DX   ; dx sign.
+  PUSH   AX   ; dx
+  PUSH   CX   ; ax
+
+  XOR    AX, AX
+  PUSH   AX   ; 0  ; or push zero. 
+  MOV    BX, SP
+
+  ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+  FILD   QWORD PTR ss:[BX]
+  WAIT
+  FIDIV  DWORD PTR ss:[BX + 8]
+  MOV    WORD  PTR ss:[BX], 0FFFh
+  WAIT
+  FLDCW  WORD  PTR ss:[BX]
+  FISTP  DWORD PTR ss:[BX + 8]
+  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  WAIT
+  FLDCW  WORD  PTR ss:[BX]
+  ADD    SP, 8   ; todo lea sp, bx+8?
+  POP    AX
+  POP    DX
+
+ELSE
+
+   call  div48_32_BSPLocal_ ; internally does push pop of di/bp but not si
+   mov   dx, es      ; retrieve q1
+ENDIF
 
 ; set negative if need be...
 cmp   dx, 040h
@@ -2127,16 +2161,50 @@ skip_sign_adjust_cx:
   
   do_full_divide:
   inc   cx
-  mov  word ptr cs:[_SELFMODIFY_store_fixeddiv_sign_ahead+1], si
 
-call div48_32_BSPLocal_ 
+   IF REQUIRE_FPU EQ 1
 
-mov   dx, es      ; retrieve q1
+   ; inlined
+
+   PUSH   CX
+   PUSH   BX
+   XCHG   AX, CX 
+   XCHG   AX, DX
+   CWD
+   PUSH   DX   ; dx sign.
+   PUSH   AX   ; dx
+   PUSH   CX   ; ax
+
+   XOR    AX, AX
+   PUSH   AX   ; 0  ; or push zero. 
+   MOV    BX, SP
+
+   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+   FILD   QWORD PTR ss:[BX]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX + 8]
+   MOV    WORD  PTR ss:[BX], 0FFFh
+   WAIT
+   FLDCW  WORD  PTR ss:[BX]
+   FISTP  DWORD PTR ss:[BX + 8]
+   MOV    WORD  PTR ss:[BX + 1], 02FFh
+   WAIT
+   FLDCW  WORD  PTR ss:[BX]
+   ADD    SP, 8   ; todo lea sp, bx+8?
+   POP    AX
+   POP    DX
+
+ELSE
+
+   mov   word ptr cs:[_SELFMODIFY_store_fixeddiv_sign_ahead+1], si
+   call  div48_32_BSPLocal_ 
+   mov   dx, es      ; retrieve q1
 
 ; set negative if need be...
+   _SELFMODIFY_store_fixeddiv_sign_ahead:
+   mov  si, 01000h
+ENDIF
 
-_SELFMODIFY_store_fixeddiv_sign_ahead:
-mov  si, 01000h
 
 XOR  AX, SI
 XOR  DX, SI  
