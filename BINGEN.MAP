@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Sep  3 2024 02:05:05 (32-bit)
 Copyright (c) 2002-2024 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/12/24 11:59:17
+Created on:       26/12/24 15:18:02
 Executable Image: bingen.exe
 creating a DOS executable
 
@@ -269,8 +269,8 @@ Module: f_finale.obj(f_finale.ASM)
 0315:0af0*     F_MarkRect_
 0315:041b*     F_DrawPatchCol_
 0315:0946*     F_CastResponder_
-0315:0b97      F_FINALE_ENDMARKER_
 0315:0abd*     F_locallib_strlen_
+0315:0b97      F_FINALE_ENDMARKER_
 0315:0659*     F_StartCast_
 0315:0ada*     Z_QuickMapScratch_5000_FinaleLocal_
 Module: p_saveg.obj(p_saveg.ASM)
@@ -1660,4 +1660,4 @@ C:\WATCOM2\lib286\dos\clibm.lib
 Stack size:  1000 (4096.)
 Memory size:  0003e730 (255792.)
 Entry point address: 2ff4:804e
-Link time: 00:00.05
+Link time: 00:00.04

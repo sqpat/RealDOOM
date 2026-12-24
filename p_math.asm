@@ -1084,13 +1084,13 @@ MOV    BX, SP
 FILD   QWORD PTR ss:[BX]
 WAIT
 FIDIV  DWORD PTR ss:[BX + 8]
-MOV    WORD  PTR ss:[BX], 0FFFh
+;MOV    WORD  PTR ss:[BX], 0FFFh
 WAIT
-FLDCW  WORD  PTR ss:[BX]
+;FLDCW  WORD  PTR ss:[BX]
 FISTP  DWORD PTR ss:[BX + 8]
-MOV    WORD  PTR ss:[BX + 1], 02FFh
+;MOV    WORD  PTR ss:[BX], 02FFh
 WAIT
-FLDCW  WORD  PTR ss:[BX]
+;FLDCW  WORD  PTR ss:[BX]
 ADD    SP, 8   ; todo lea sp, bx+8?
 POP    AX
 POP    DX
@@ -1208,13 +1208,13 @@ IF REQUIRE_FPU EQ 1
   FILD   QWORD PTR ss:[BX]
   WAIT
   FIDIV  DWORD PTR ss:[BX + 8]
-  MOV    WORD  PTR ss:[BX], 0FFFh
+  ;MOV    WORD  PTR ss:[BX], 0FFFh
   WAIT
-  FLDCW  WORD  PTR ss:[BX]
+  ;FLDCW  WORD  PTR ss:[BX]
   FISTP  DWORD PTR ss:[BX + 8]
-  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  ;MOV    WORD  PTR ss:[BX], 02FFh
   WAIT
-  FLDCW  WORD  PTR ss:[BX]
+  ;FLDCW  WORD  PTR ss:[BX]
   ADD    SP, 8   ; todo lea sp, bx+8?
   POP    AX
   POP    DX
@@ -1540,13 +1540,13 @@ IF REQUIRE_FPU EQ 1
   FILD   QWORD PTR DS:[BX]
   WAIT
   FIDIV  DWORD PTR DS:[BX + 8]
-  MOV    WORD  PTR DS:[BX], 0EFFh
+  ;MOV    WORD  PTR DS:[BX], 0EFFh
   WAIT
-  FLDCW  WORD  PTR DS:[BX]
+  ;FLDCW  WORD  PTR DS:[BX]
   FISTP  DWORD PTR DS:[BX + 8]
-  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  ;MOV    WORD  PTR ss:[BX], 02FFh
   WAIT
-  FLDCW  WORD  PTR DS:[BX]
+  ;FLDCW  WORD  PTR DS:[BX]
   ADD    SP, 8  ; todo lea sp, bx + 8?
   POP    AX
   POP    DX

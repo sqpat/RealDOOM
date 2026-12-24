@@ -559,13 +559,13 @@ IF REQUIRE_FPU EQ 1
   FILD   QWORD PTR ss:[BX]
   WAIT
   FIDIV  DWORD PTR ss:[BX + 8]
-  MOV    WORD  PTR ss:[BX], 0FFFh
+  ;MOV    WORD  PTR ss:[BX], 0FFFh
   WAIT
-  FLDCW  WORD  PTR ss:[BX]
+  ;FLDCW  WORD  PTR ss:[BX]
   FISTP  DWORD PTR ss:[BX + 8]
-  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  ;MOV    WORD  PTR ss:[BX], 02FFh
   WAIT
-  FLDCW  WORD  PTR ss:[BX]
+  ;FLDCW  WORD  PTR ss:[BX]
   ADD    SP, 8   ; todo lea sp, bx+8?
   POP    AX
   POP    DX
@@ -965,7 +965,8 @@ ENDP
 ; DX:AX:00 / CX:BX
 
 ; destroys si/di internally, outer scope must push/pop
-
+IF REQUIRE_FPU EQ 1
+ELSE
 ALIGN_MACRO
 PROC   div48_32_BSPLocal_ NEAR ; fairly optimized i think
 PUBLIC div48_32_BSPLocal_ 
@@ -1371,7 +1372,7 @@ pop   di
 ret 
 
 ENDP
-
+ENDIF
 
 
 ALIGN_MACRO
@@ -1397,19 +1398,49 @@ PUBLIC FixedDivWholeA_BSPLocal_
 
 do_full_divide_whole:
 
-  
-push si
-push di
 
-; todo inline i guess.
-call div48_32_whole_BSPLocal_ ; internally does push pop of di/bp but not si
+IF REQUIRE_FPU EQ 1
 
-; set negative if need be...
+  ; CWD:AX:00:00 / CX:BX
 
-mov   dx, es      ; retrieve q1
-pop   di
-pop   si
+  PUSH   CX
+  PUSH   BX
+  CWD   ; cwd whole number (should  be guaranteed zero)
+  PUSH   DX ; cwd ax, zero
+  PUSH   AX ; AX whole
+  ; todo xor dx, dx possibly necessary?
+  PUSH   DX ; zero
+  PUSH   DX ; zero
+  MOV    BX, SP
+  FILD   QWORD PTR DS:[BX]
+  WAIT
+  FIDIV  DWORD PTR DS:[BX + 8]
+  ;MOV    WORD  PTR DS:[BX], 0EFFh
+  WAIT
+  ;FLDCW  WORD  PTR DS:[BX]
+  FISTP  DWORD PTR DS:[BX + 8]
+  ;MOV    WORD  PTR ss:[BX], 02FFh
+  WAIT
+  ;FLDCW  WORD  PTR DS:[BX]
+  ADD    SP, 8  ; todo lea sp, bx + 8?
+  POP    AX
+  POP    DX
 
+
+ELSE
+
+   push si
+   push di
+
+   ; todo inline i guess.
+   call div48_32_whole_BSPLocal_ ; internally does push pop of di/bp but not si
+
+   ; set negative if need be...
+
+   mov   dx, es      ; retrieve q1
+   pop   di
+   pop   si
+ENDIF
 
 
 ret
@@ -1441,6 +1472,8 @@ ENDP
 
 
 
+IF REQUIRE_FPU EQ 1
+ELSE
 ;div48_32_whole_
 ; basically, shift numerator left 16 and divide
 ; AX:00:00 / CX:BX
@@ -1768,11 +1801,8 @@ ret
 
 
 ENDP
-COMMENT @
-last_call:
-public last_call
-dw 0, 0, 0, 0
-@
+
+ENDIF
 
 ; TODO 386 version
 
@@ -1824,6 +1854,51 @@ ret
 ALIGN_MACRO
 not_fast_div_32_16:
 
+COMMENT @  ; todo fix
+
+IF REQUIRE_FPU EQ 1
+
+   ; inlined
+; DX:AX << 3 / CX:BX >> 8
+
+   mov    bl, bh 
+   mov    bh, cl
+   mov    cl, ch 
+   xor    ch, ch
+
+   PUSH   CX
+   PUSH   BX
+
+
+   xor    cx, cx
+
+   SHIFT32_MACRO_LEFT dx ax 3
+
+   PUSH   CX   ; zero
+   PUSH   DX   ; dx:ax << 3
+   PUSH   AX   ; dx:ax << 3
+   PUSH   CX   ; zero
+
+   MOV    BX, SP
+
+   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+   FILD   QWORD PTR ss:[BX]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX + 8]
+   ;MOV    WORD  PTR ss:[BX], 0FFFh
+   WAIT
+   ;FLDCW  WORD  PTR ss:[BX]
+   FISTP  DWORD PTR ss:[BX + 8]
+   ;MOV    WORD  PTR ss:[BX], 02FFh
+   WAIT
+   ;FLDCW  WORD  PTR ss:[BX]
+   ADD    SP, 8   ; todo lea sp, bx+8?
+   POP    AX
+   cmp    ax, 0801h ; nocarry if over 0800h
+   POP    DX  ; todo is dx even used? add sp 2 faster?
+   RET
+ELSE
+@
 
 ; we have not shifted yet...
 
@@ -1851,7 +1926,7 @@ push  si
 ; shift left 11 in si:dx:ax
 
 
-;si: 
+;cx: 
 ;00000111 11111111
 ;dx:
 ;11111222 22222222
@@ -2073,6 +2148,9 @@ ALIGN_MACRO
 
 
 ENDP
+COMMENT @
+ENDIF ; todo fix
+@
 
 
 
@@ -2162,7 +2240,7 @@ skip_sign_adjust_cx:
   do_full_divide:
   inc   cx
 
-   IF REQUIRE_FPU EQ 1
+IF REQUIRE_FPU EQ 1
 
    ; inlined
 
@@ -2183,13 +2261,13 @@ skip_sign_adjust_cx:
    FILD   QWORD PTR ss:[BX]
    WAIT
    FIDIV  DWORD PTR ss:[BX + 8]
-   MOV    WORD  PTR ss:[BX], 0FFFh
+   ;MOV    WORD  PTR ss:[BX], 0FFFh
    WAIT
-   FLDCW  WORD  PTR ss:[BX]
+   ;FLDCW  WORD  PTR ss:[BX]
    FISTP  DWORD PTR ss:[BX + 8]
-   MOV    WORD  PTR ss:[BX + 1], 02FFh
+   ;MOV    WORD  PTR ss:[BX], 02FFh
    WAIT
-   FLDCW  WORD  PTR ss:[BX]
+   ;FLDCW  WORD  PTR ss:[BX]
    ADD    SP, 8   ; todo lea sp, bx+8?
    POP    AX
    POP    DX
@@ -3046,9 +3124,9 @@ public R_ProjectSprite_
 ; bp - 016h:   thingy lo
 ; bp - 018h:	thingx hi
 ; bp - 01Ah:	thingx lo
-; bp - 01Ch:   temp lowbits
-; bp - 01Eh:	xscale hi
-; bp - 020h:	xscale lo
+; bp - 01Ch:   temp lowbits (then xscale hi)
+; bp - 01Eh:	xscale hi (then xscale lo)
+; bp - 020h:	xscale lo (then temp lowbits)
 ; bp - 022h:   spriteindex. used for spriteframes and spritetopindex?
 ; bp - 024h:   flip
 ; bp - 026h:   vis->x1
@@ -3254,6 +3332,8 @@ mov   bx, es                    ; bx: tz_lobits restore
 SELFMODIFY_BSP_centerx_4:
 mov   ax, 01000h
 
+; todo FPU parallelize target
+; todo inline?
 call  FixedDivWholeA_BSPLocal_ ; todo delay until needed? 
    ; todo make this not suck
 pop   cx
@@ -3329,7 +3409,7 @@ mov   ax, SPRITEOFFSETS_SEGMENT
 
 mov   es, ax
 mov   al, byte ptr es:[di]  ; lump for sprite.
-les   bx, dword ptr [bp - 01Eh]
+les   bx, dword ptr [bp - 01Eh]  ; bp - 01Ch needed here
 mov   cx, es
 xor   ah, ah
 
@@ -3614,6 +3694,7 @@ les   bx, dword ptr [bp - 01Eh]
 mov   cx, es
 mov   ax, 1
 ; todo: make a "div65536" function which does a shift strategy rather than needing the full thing?
+; todo inline?
 call FixedDivWholeA_BSPLocal_
 xchg  ax, bx
 mov   cx, dx

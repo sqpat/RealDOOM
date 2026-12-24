@@ -283,7 +283,7 @@ IF REQUIRE_FPU EQ 1
 
   ; if using FPU
   finit 
-  mov   ax, 02FFh
+  mov   ax, 0FFFh
   push  ax
   mov   bx, sp
   FLDCW WORD PTR DS:[BX]

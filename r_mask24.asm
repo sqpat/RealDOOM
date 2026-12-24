@@ -2756,7 +2756,45 @@ got_colormap:
 ; cx:bx is spryscale
 ; what if bx is 0???
 
-call  FastDiv3232FFFF_  ; todo inline eventually
+
+IF REQUIRE_FPU EQ 1
+
+   ; inlined
+   ; div by 0000:FFFF
+
+   PUSH   CX
+   PUSH   BX
+
+   MOV    BX, SP
+
+   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+   FILD   QWORD PTR cs:[FPU_FFFF_CONSTANT]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX]
+   ;MOV    WORD  PTR ss:[BX], 0FFFh
+   WAIT
+   ;FLDCW  WORD  PTR ss:[BX]
+   FISTP  DWORD PTR ss:[BX]
+   ;MOV    WORD  PTR ss:[BX], 02FFh
+   WAIT
+   ;FLDCW  WORD  PTR ss:[BX]
+   POP    AX
+   mov    word ptr cs:[SELFMODIFY_MASKED_set_dc_iscale_lo+1 - OFFSET R_MASK24_STARTMARKER_], ax
+   POP    dx
+
+   mov    byte ptr cs:[SELFMODIFY_MASKED_set_dc_iscale_hi+2 - OFFSET R_MASK24_STARTMARKER_], dl
+   test   dl, dl
+   mov    dx, DRAWCOL_NOLOOPSTRETCH_OFFSET_MASKED
+   jz     do_stretch_draw_fpu_masked
+   mov    dx, DRAWCOL_NOLOOP_OFFSET_MASKED
+   do_stretch_draw_fpu_masked:
+   mov   word ptr cs:[SELFMODIFY_MASKED_COLFUNC_set_func_offset], dx
+
+
+ELSE
+   call  FastDiv3232FFFF_  ; todo inline eventually
+ENDIF
+
 
 ; high byte set in fastdiv.
 
@@ -2986,6 +3024,12 @@ call R_DrawSingleMaskedColumn_  ;todo inline here, jump from above case? both ju
 
 jmp   update_maskedtexturecol_finish_loop_iter
 ENDP
+
+IF REQUIRE_FPU EQ 1
+ALIGN_MACRO
+FPU_FFFF_CONSTANT:
+dw 0000, 0FFFFh, 0000, 0000   ; qword for dig.
+ENDIF
 
 ; todo constants
 PATCH_TEXTURE_SEGMENT = 05000h
@@ -4088,7 +4132,7 @@ ALIGN_MACRO
    continue_div:
 
    ; divide
-   div ecx
+   div ecx  ; todo wait shouldnt we just avoid a div 1...
 
    ; set up return
    shld edx, eax, 010h
@@ -4106,7 +4150,11 @@ ALIGN_MACRO
    ret
    ENDP
 
+ELSE ; not 386
+
+IF REQUIRE_FPU EQ 1
 ELSE
+
    return_max:
    inc  bx
    jmp  continue_div
@@ -4118,7 +4166,7 @@ ELSE
    xchg dx, cx   ; cx was 0, dx is FFFF
    ; note: bx has been caught as zero before!
    test bx, bx
-   je   return_max
+   je   return_max ; todo wait shouldnt we just avoid a div 1...
    continue_div:
    div  bx        ; after this dx stores remainder, ax stores q1
    mov   byte ptr cs:[SELFMODIFY_MASKED_set_dc_iscale_hi+2 - OFFSET R_MASK24_STARTMARKER_], al
@@ -4293,8 +4341,8 @@ ENDM
    FastDiv3232FFFF_done:
    ret
    ENDP
-
-ENDIF
+ENDIF ; fpu
+ENDIF ; 286/386
 
 
 
