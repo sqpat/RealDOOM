@@ -1932,6 +1932,9 @@ ENDM
 _BASEXSCALE_OFFSET_R_BSP = 098h
 
 
+; TODO put this somewhere else
+REQUIRE_FPU = 0
+
 
 
 INCLUDE asmtypes.inc

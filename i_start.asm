@@ -277,16 +277,19 @@ mov ss, cx
 
 
 sti
-COMMENT @
 
-; if using FPU
 
-finit 
-mov   ax, 02FFh
-push  ax
-mov   bx, sp
-FLDCW WORD PTR DS:[BX]
-@
+IF REQUIRE_FPU EQ 1
+
+  ; if using FPU
+  finit 
+  mov   ax, 02FFh
+  push  ax
+  mov   bx, sp
+  FLDCW WORD PTR DS:[BX]
+
+ENDIF 
+
 
 jmp   D_DoomMain_
 

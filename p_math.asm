@@ -651,6 +651,9 @@ ENDP
 ; basically, shift numerator left 16 and divide
 ; DX:AX:00 / CX:BX
 
+IF REQUIRE_FPU EQ 1
+ELSE
+
 ALIGN_MACRO
 PROC   div48_32_MapLocal_ NEAR
 PUBLIC div48_32_MapLocal_ 
@@ -1050,39 +1053,47 @@ ret
 
 ENDP
 
+ENDIF  ;  IF REQUIRE_FPU EQ 1
+
+
 IF COMPISA LE COMPILE_286
 
+
+
 COMMENT @
-; revisit this x87 implementation
-
 ALIGN_MACRO
-PROC   div48_32_MapLocal_
-PUBLIC div48_32_MapLocal_
+PROC   div48_32_MapLocal_FPU_
+PUBLIC div48_32_MapLocal_FPU_
 
-PUSH CX
-PUSH BX
-XCHG AX, CX
-XCHG AX, DX
+; CWD:DX:AX:00 / CX:BX
+
+
+
+PUSH   CX
+PUSH   BX
+XCHG   AX, CX 
+XCHG   AX, DX
 CWD
-PUSH DX
-PUSH AX
-PUSH CX
-XOR AX, AX
-PUSH AX
-MOV BX, SP
-FILD QWORD PTR DS:[BX]
+PUSH   DX   ; dx sign.
+PUSH   AX   ; dx
+PUSH   CX   ; ax
+
+XOR    AX, AX
+PUSH   AX   ; 0  ; or push zero. 
+MOV    BX, SP
+FILD   QWORD PTR ss:[BX]
 WAIT
-FIDIV DWORD PTR DS:[BX + 8]
-MOV WORD PTR DS:[BX], 0EFFh
+FIDIV  DWORD PTR ss:[BX + 8]
+MOV    WORD  PTR ss:[BX], 0FFFh
 WAIT
-FLDCW WORD PTR DS:[BX]
-FISTP DWORD PTR DS:[BX + 8]
-MOV BYTE PTR DS:[BX + 1], 02
+FLDCW  WORD  PTR ss:[BX]
+FISTP  DWORD PTR ss:[BX + 8]
+MOV    WORD  PTR ss:[BX + 1], 02FFh
 WAIT
-FLDCW WORD PTR DS:[BX]
-ADD SP, 8
-POP AX
-POP DX
+FLDCW  WORD  PTR ss:[BX]
+ADD    SP, 8   ; todo lea sp, bx+8?
+POP    AX
+POP    DX
 RET
 
 
@@ -1175,16 +1186,53 @@ skip_sign_adjust_cx:
   
   do_full_divide:
   inc   cx
+
+IF REQUIRE_FPU EQ 1
+
+; inlined
+
+  PUSH   CX
+  PUSH   BX
+  XCHG   AX, CX 
+  XCHG   AX, DX
+  CWD
+  PUSH   DX   ; dx sign.
+  PUSH   AX   ; dx
+  PUSH   CX   ; ax
+
+  XOR    AX, AX
+  PUSH   AX   ; 0  ; or push zero. 
+  MOV    BX, SP
+
+  ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+  FILD   QWORD PTR ss:[BX]
+  WAIT
+  FIDIV  DWORD PTR ss:[BX + 8]
+  MOV    WORD  PTR ss:[BX], 0FFFh
+  WAIT
+  FLDCW  WORD  PTR ss:[BX]
+  FISTP  DWORD PTR ss:[BX + 8]
+  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  WAIT
+  FLDCW  WORD  PTR ss:[BX]
+  ADD    SP, 8   ; todo lea sp, bx+8?
+  POP    AX
+  POP    DX
+
+ELSE
   mov  word ptr cs:[_SELFMODIFY_store_fixeddiv_sign_ahead+1], si
-
-call div48_32_MapLocal_ 
-
+  call div48_32_MapLocal_ 
   mov  dx, es  ; retrieve q1. COMMENT OUT IF USING FPU VERSION
+
+  _SELFMODIFY_store_fixeddiv_sign_ahead:
+  mov  si, 01000h
+  ENSUREALIGN_905:
+  public ENSUREALIGN_905
+
+ENDIF
+
 ; set negative if need be...
 
-_SELFMODIFY_store_fixeddiv_sign_ahead:
-mov  si, 01000h
-ENSUREALIGN_905:
 XOR  AX, SI
 XOR  DX, SI  
 SUB  AX, SI  
@@ -1193,7 +1241,6 @@ SBB  DX, SI  ; dx:ax now labs. sign bits in si
 
 pop   si
 ret
-public ENSUREALIGN_905
 
 ; pretty rare case, but does need to be handled for shift 14 fixeddiv bounds check
   do_cx_equals_1_case:
@@ -1432,39 +1479,9 @@ ret
 
 ENDP
 
-COMMENT @
-ALIGN_MACRO
-PROC   div48_32_whole_MapLocal_   NEAR
-PUBLIC div48_32_whole_MapLocal_
 
-PUSH CX
-PUSH BX
-XCHG AX, CX
-XCHG AX, DX
-CWD  
-PUSH   DX ; zero
-PUSH   AX ; whole number
-PUSH   DX ; zero
-PUSH   DX ; zero
-MOV BX, SP
-FILD QWORD PTR DS:[BX]
-WAIT
-FIDIV DWORD PTR DS:[BX + 8]
-MOV WORD PTR DS:[BX], 0EFFh
-WAIT
-FLDCW WORD PTR DS:[BX]
-FISTP DWORD PTR DS:[BX + 8]
-MOV BYTE PTR DS:[BX + 1], 02
-WAIT
-FLDCW WORD PTR DS:[BX]
-ADD SP, 8
-POP AX
-POP DX
-RET
 
-ENDP  
 
-@
 
 ALIGN_MACRO
 PROC   FixedDivWholeA_MapLocal_FAR_  FAR
@@ -1501,26 +1518,57 @@ PUBLIC FixedDivWholeA_MapLocal_
 ; note: AX is always a fairly low number in this call and will never shift 2 into high bits
 
 
-   jcxz do_simple_div_whole  ; if cx is nonzero then the bounds check definitely failed and does not need to be done
-  restore_reg_then_do_full_divide_whole:
+jcxz do_simple_div_whole  ; if cx is nonzero then the bounds check definitely failed and does not need to be done
+
 
 
 do_full_divide_whole:
 
-  
-push si
-push di
+IF REQUIRE_FPU EQ 1
+
+  ; CWD:AX:00:00 / CX:BX
+
+  PUSH   CX
+  PUSH   BX
+  CWD   ; cwd whole number (should  be guaranteed zero)
+  PUSH   DX ; cwd ax, zero
+  PUSH   AX ; AX whole
+  ; todo xor dx, dx possibly necessary?
+  PUSH   DX ; zero
+  PUSH   DX ; zero
+  MOV    BX, SP
+  FILD   QWORD PTR DS:[BX]
+  WAIT
+  FIDIV  DWORD PTR DS:[BX + 8]
+  MOV    WORD  PTR DS:[BX], 0EFFh
+  WAIT
+  FLDCW  WORD  PTR DS:[BX]
+  FISTP  DWORD PTR DS:[BX + 8]
+  MOV    WORD  PTR ss:[BX + 1], 02FFh
+  WAIT
+  FLDCW  WORD  PTR DS:[BX]
+  ADD    SP, 8  ; todo lea sp, bx + 8?
+  POP    AX
+  POP    DX
 
 
-; todo inline i guess.
-call div48_32_whole_MapLocal_ ; internally does push pop of di/bp but not si
+ELSE
+  push si
+  push di
+  call div48_32_whole_MapLocal_ ; internally does push pop of di/bp but not si
 
 
-; set negative if need be...
+  ; set negative if need be...
 
-mov  dx, es  ; retrieve q1. COMMENT OUT IF USING FPU VERSIONmov   dx, es      ; retrieve q1 
-pop   di
-pop   si
+  mov  dx, es  ; retrieve q1. COMMENT OUT IF USING FPU VERSIONmov   dx, es      ; retrieve q1 
+
+  pop   di
+  pop   si
+
+ENDIF
+
+
+
 
 
 
@@ -1553,6 +1601,10 @@ ENDP
 ; basically, shift numerator left 16 and divide
 ; AX:00:00 / CX:BX
 
+
+IF REQUIRE_FPU EQ 1
+ELSE
+
 ALIGN_MACRO
 PROC   div48_32_whole_MapLocal_ NEAR
 PUBLIC div48_32_whole_MapLocal_
@@ -1563,13 +1615,9 @@ PUBLIC div48_32_whole_MapLocal_
 
 xor dx, dx
 
-COMMENT @
+
 ; for recording bad values before breakpointing div exception
-mov  word ptr cs:[last_call_2+0], ax
-mov  word ptr cs:[last_call_2+2], dx
-mov  word ptr cs:[last_call_2+4], bx
-mov  word ptr cs:[last_call_2+6], cx
-@
+
 
 
 ; cx known nonzero.
@@ -1884,6 +1932,8 @@ ret
 
 
 ENDP
+
+ENDIF
 
 COMMENT @
 last_call_2:
@@ -2817,7 +2867,7 @@ PROC   P_MATH_ENDMARKER_
 PUBLIC P_MATH_ENDMARKER_
 ENDP
 
-public ENSUREALIGN_904
+;public ENSUREALIGN_904
 
 ENDS
 
