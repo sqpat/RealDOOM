@@ -2637,7 +2637,7 @@ exit_render_masked_segrange:
 mov   ax, NULL_TEX_COL
 mov   word ptr ds:[_maskednextlookup], ax
 mov   word ptr ds:[_maskedcachedbasecol], ax
-mov   word ptr ds:[_maskedtexrepeat], 0
+mov   word ptr cs:[SELFMODIFY_MASKED_and_maskedtexrepeat], JMP_SHORT_REL8_OPCODE + ((SELFMODIFY_MASKED_and_maskedtexrepeat_TARGET - SELFMODIFY_MASKED_and_maskedtexrepeat_AFTER) SHL 8)
 
 pop   bp
 pop   di
@@ -2761,30 +2761,20 @@ call  FastDiv3232FFFF_  ; todo inline eventually
 ; high byte set in fastdiv.
 
 ; ax result already written ahead 
-
-
 ; end fastdiv sequence
 
 mov   bx, si  ; bx gets a copy of texture column?
-;  ax stores _maskedtexrepeat for a little bit
 
-mov   ax, word ptr ds:[_maskedtexrepeat] 
-test  ax, ax
-jz   do_non_repeat
-; no more maskedtexmodulo, just use repeat
-;mov   cx, word ptr ds:[_maskedtexmodulo] 
-;jcxz  do_looped_column_calc
 
-; width is power of 2, just AND
-;	usetexturecolumn =  &= maskedtexmodulo;
+
+SELFMODIFY_MASKED_and_maskedtexrepeat:
+JMP SHORT do_non_repeat
+SELFMODIFY_MASKED_and_maskedtexrepeat_AFTER:
+db 0  ;  ; becomes mov AX, imm16
 
 and   bx, ax
-
-repeat_column_calculated:
-
-; bx is usetexturecolumn
-;xor   bh, bh   ;todo necessary?
 mov   ax, bx
+
 ; now al is usetexturecolumn
 
 ;	if (lookup != 0xFF){
@@ -2871,6 +2861,7 @@ mul   byte ptr ds:[_maskedheightvalcache]
 jmp   go_draw_masked_column_repeat
 ALIGN_MACRO
 
+SELFMODIFY_MASKED_and_maskedtexrepeat_TARGET:
 do_non_repeat:
 
 mov   dh, ah	; todo why is ah needed
@@ -5783,12 +5774,12 @@ mov       bp, cx ; cl is 'bp - 4'
 
 mov       ax, TEXTURECOLUMNLUMPS_BYTES_SEGMENT
 mov       ds, ax
-xor       ax, ax
-mov       al, byte ptr ds:[si + TEXTURECOLUMNLUMP_T.texturecolumnlump_loopwidth]
-mov       word ptr ds:[_maskedtexrepeat], ax  ; always equals loopwidth whether 0 or not?
+; zero case
+
+mov       ah, byte ptr ds:[si + TEXTURECOLUMNLUMP_T.texturecolumnlump_loopwidth]
 
 
-test      al, al
+test      ah, ah
 je        loopwidth_zero_masked
 
 loopwidth_nonzero_masked:
@@ -5799,8 +5790,8 @@ loopwidth_nonzero_masked:
 ;	lump = texturecolumnlump[0].h;
 ;    maskedcachedbasecol  = basecol;
 ;    maskedtexrepeat	 	 = loopwidth;
-
-mov       word ptr ss:[_maskedtexrepeat], ax  ; loopwidth
+mov       al, MOV_AX_IMM16_OPCODE
+mov       word ptr cs:[SELFMODIFY_MASKED_and_maskedtexrepeat], ax  ; loopwidth
 lodsw       ; mov       ax, word ptr ds:[si + TEXTURECOLUMNLUMP_T.texturecolumnlump_lump]
 xchg      ax, si
 mov       ax, ss
@@ -5810,6 +5801,7 @@ jmp       done_with_loopwidth_masked
 
 ALIGN_MACRO
 loopwidth_zero_masked:
+mov       word ptr cs:[SELFMODIFY_MASKED_and_maskedtexrepeat], JMP_SHORT_REL8_OPCODE + ((SELFMODIFY_MASKED_and_maskedtexrepeat_TARGET - SELFMODIFY_MASKED_and_maskedtexrepeat_AFTER) SHL 8)
 xor       bx, bx   ; textotal
 
 ;		uint8_t startpixel;

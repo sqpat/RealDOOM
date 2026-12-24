@@ -65,6 +65,7 @@ _dc_yl = 0
 _dc_yh = 0
 
 ;=================================
+_maskedtexrepeat = 0
 
 COLFUNC_JUMPTABLE_SIZE_OFFSET = 0
 DC_YL_LOOKUP_SEGMENT = 0

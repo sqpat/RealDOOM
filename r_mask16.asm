@@ -49,6 +49,7 @@ DC_YL_LOOKUP_MASKEDMAPPING_SEGMENT = 0
 _vsprsortedheadfirst = 0
 
 ;=================================
+_maskedtexrepeat = 0
 
 _cachedsegmentlumps =  0
 _cachedlumps =  0

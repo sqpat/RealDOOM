@@ -13334,7 +13334,7 @@ inc   ax    ; ax is 0
 stosw ; seglooptexrepeat[0] = 0; seglooptexrepeat[1] = 0 ; 034
 
 
-mov   word ptr ds:[_maskedtexrepeat], ax ; 0
+
 mov   word ptr ds:[_maskednextlookup], NULL_TEX_COL  ; todo do this in masked scope?
 
 
