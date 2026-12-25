@@ -1415,7 +1415,7 @@ IF REQUIRE_FPU EQ 1
   FILD   QWORD PTR DS:[BX]
   WAIT
   FIDIV  DWORD PTR DS:[BX + 8]
-  ;MOV    WORD  PTR DS:[BX], 0EFFh
+  ;MOV    WORD  PTR DS:[BX], 0FFFh
   WAIT
   ;FLDCW  WORD  PTR DS:[BX]
   FISTP  DWORD PTR DS:[BX + 8]
@@ -1815,7 +1815,7 @@ PROC FastDiv3232_shift_3_8_ NEAR ; todo needs another look
 ; if result is > 2048, a branch is taken and result is not used, 
 ; so this is designed around quickly detecting results greater than that
 
-
+; todo: shift 11 and compare before a div is done?
 
 test ch, ch
 jne not_fast_div_32_16
@@ -1854,51 +1854,44 @@ ret
 ALIGN_MACRO
 not_fast_div_32_16:
 
-COMMENT @  ; todo fix
 
 IF REQUIRE_FPU EQ 1
 
    ; inlined
 ; DX:AX << 3 / CX:BX >> 8
 
-   mov    bl, bh 
-   mov    bh, cl
-   mov    cl, ch 
-   xor    ch, ch
 
    PUSH   CX
    PUSH   BX
-
-
-   xor    cx, cx
-
-   SHIFT32_MACRO_LEFT dx ax 3
-
-   PUSH   CX   ; zero
-   PUSH   DX   ; dx:ax << 3
-   PUSH   AX   ; dx:ax << 3
-   PUSH   CX   ; zero
-
    MOV    BX, SP
+   xor    cx, cx
+   PUSH   CX   ; zero
+   PUSH   DX   ; dx:ax
+   PUSH   AX   ; dx:ax
+   PUSH   CX   ; zero
+   
+   FILD   QWORD PTR ss:[BX - 8]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX]
+   WAIT
+   FMUL   DWORD PTR ds:[FPU_SHIFT_RIGHT_5_MUL_CONSTANT] ; ds = cs
+   MOV SP, BX
+   WAIT
+   FISTP  DWORD PTR ss:[BX]
+   WAIT
 
-   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-   FILD   QWORD PTR ss:[BX]
-   WAIT
-   FIDIV  DWORD PTR ss:[BX + 8]
-   ;MOV    WORD  PTR ss:[BX], 0FFFh
-   WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
-   FISTP  DWORD PTR ss:[BX + 8]
-   ;MOV    WORD  PTR ss:[BX], 02FFh
-   WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
-   ADD    SP, 8   ; todo lea sp, bx+8?
    POP    AX
+
    cmp    ax, 0801h ; nocarry if over 0800h
    POP    DX  ; todo is dx even used? add sp 2 faster?
-   RET
+   ret
+
+   ALIGN_MACRO
+   FPU_SHIFT_RIGHT_5_MUL_CONSTANT:
+   dw 0000h, 03d00h, 0000h, 0000h
+
 ELSE
-@
+
 
 ; we have not shifted yet...
 
@@ -1923,7 +1916,7 @@ main_3232RPTA_div:
 push  si
 
 
-; shift left 11 in si:dx:ax
+; shift left 11 in cx:dx:ax
 
 
 ;cx: 
@@ -1944,15 +1937,14 @@ mov al, ch
 
 
 
-; creating si:dx:ax
-; todo swap cx/si usage or something.
+; creating cx:dx:ax
 ; then 
 
 REPT 3
 
-shl ax, 1
-rcl dx, 1
-rcl cx, 1
+   shl ax, 1
+   rcl dx, 1
+   rcl cx, 1
 
 
 ENDM
@@ -1973,7 +1965,7 @@ ENDM
 ; less than a byte to shift
 ; shift until MSB is 1
 
-TEST SI, SI
+TEST SI, SI  ; todo i think this is already impossible?
 JS  skip_shift_3232RPTA
 
 SAL BX, 1
@@ -2148,9 +2140,7 @@ ALIGN_MACRO
 
 
 ENDP
-COMMENT @
 ENDIF ; todo fix
-@
 
 
 
