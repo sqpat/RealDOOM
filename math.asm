@@ -127,6 +127,7 @@ ENDIF
 
 
 ALIGN_MACRO
+; todo inline uses?
 PROC   FastDiv32u16u_   NEAR
 PUBLIC FastDiv32u16u_
 

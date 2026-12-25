@@ -1875,12 +1875,10 @@ IF REQUIRE_FPU EQ 1
    ret
 
    ALIGN_MACRO
-   FPU_SHIFT_RIGHT_5_MUL_CONSTANT:
-   ;dw 0000h, 03d00h
    FPU_SHIFT_LEFT_11_MUL_CONSTANT:
    dw 0000, 04500h
-   FPU_SHIFT_RIGHT_21_MUL_CONSTANT:
-   dw 0000, 03500h
+   FPU_FFFFFFFF_CONSTANT:
+   dw 00000h, 0FFE0h, 0FFFFh,  041EFh
 
 ELSE
 
@@ -5776,14 +5774,8 @@ IF COMPISA GE COMPILE_386
    ; cx:ax is result
    test cl, cl
    mov ch, cl
-   SELFMODIFY_set_midtexturemid_hi:
-   mov   cl, 010h        ; dc_iscale +2 already in ch
 
-   jz   do_stretch_draw_386_mid
-         do_nostretch_draw_386_mid:
-
-         jmp FastDiv3232FFFF_done
-   ALIGN_MACRO
+   jnz    FastDiv3232FFFF_done
    do_stretch_draw_386_mid:
       xchg  ax, bx        ; dc_iscale +0  into bx
       mov   dx, si        ; jump amount into dx
@@ -5807,15 +5799,15 @@ ELSE
    xchg  cx, ax   ; q1 to cx, ffff to ax  so div remainder:ffff 
 
    mov   ch, cl  ; dc_iscale hi 8 bits
-   SELFMODIFY_set_midtexturemid_hi:
-   mov   cl, 010h        ; dc_iscale +2 already in ch
 
 
    div   bx
    ; cx:ax is result 
 ENDIF
 
-   FastDiv3232FFFF_done:
+FastDiv3232FFFF_done:
+SELFMODIFY_set_midtexturemid_hi:
+   mov   cl, 010h        ; dc_iscale +2 already in ch
 
 ; toggle for ENSUREALIGN_011
    xchg  ax, bx        ; dc_iscale +0  into bx
@@ -5825,7 +5817,7 @@ ENDIF
 ; todo what if we inlined the function right here, instead of writing selfmodifies forward to selfmodifies...
 ; then push return value. far jmp.
    
-   ; cl:ax has 24 bits of result. 
+   ; ch:ax has 24 bits of result. 
    ; dc_iscale loaded here..
    ; di already has screen coord
 
@@ -5863,6 +5855,38 @@ jmp   increment_loop_values_full
 IF COMPISA GE COMPILE_386
 ELSE
 
+IF REQUIRE_FPU EQ 1
+
+   main_3232_div:
+   public main_3232_div
+
+   PUSH   CX
+   PUSH   BX
+
+   MOV    BX, SP
+
+   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+   FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX]
+   WAIT
+   FISTP  DWORD PTR ss:[BX]
+   WAIT
+   POP    AX
+   POP    CX
+
+   ; cx:ax is result
+   test   cl, cl
+   mov    ch, cl
+   jnz    FastDiv3232FFFF_done
+   
+   do_stretch_draw_fpu_mid:
+   mov   dx, si        ; jump amount into dx
+   
+   ; fall thru
+
+
+ELSE
 
    main_3232_div:
    public main_3232_div
@@ -5908,7 +5932,9 @@ ENDM
 
    mov  dx, si  ; jump amount
    ; cx is zero already coming in from the first shift so cx:ax is already the result.
-ENDIF
+ENDIF ; fpu
+ENDIF ; 286
+
    
    FastDiv3232FFFF_done_stretch:
 
@@ -5918,6 +5944,7 @@ ENDIF
    ; di already has screen coord
    
    FastDiv3232FFFF_done_stretch_386:
+   FastDiv3232FFFF_done_stretch_fpu:
    pop   ax   ; dc_yl
 
 
@@ -5942,6 +5969,8 @@ ENDIF
    ALIGN_MACRO
 
 IF COMPISA GE COMPILE_386
+ELSE
+IF REQUIRE_FPU EQ 1
 ELSE
 
 
@@ -6018,7 +6047,8 @@ ELSE
    pop  dx ; jump amount
    jmp  FastDiv3232FFFF_done_stretch
 
-ENDIF
+ENDIF ; fpu
+ENDIF ; 286
 
 ALIGN_MACRO
 
@@ -7052,7 +7082,10 @@ lodsw
 mov       word ptr ds:[SELFMODIFY_set_bot_lookup_offset_setter_withstretch_funcaddr_1+4], ax
 IF COMPISA GE COMPILE_386
 ELSE
-mov       word ptr ds:[SELFMODIFY_set_bot_lookup_offset_setter_withstretch_funcaddr_2+4], ax
+   IF REQUIRE_FPU EQ 1
+   ELSE
+      mov       word ptr ds:[SELFMODIFY_set_bot_lookup_offset_setter_withstretch_funcaddr_2+4], ax
+   ENDIF
 ENDIF
 lodsw
 mov       word ptr ds:[SELFMODIFY_set_bot_lookup_offset_setter_nostretch_funcaddr+4], ax
@@ -7102,7 +7135,10 @@ lodsw
 mov       word ptr ds:[SELFMODIFY_set_top_lookup_offset_setter_withstretch_funcaddr_1+4], ax
 IF COMPISA GE COMPILE_386
 ELSE
-mov       word ptr ds:[SELFMODIFY_set_top_lookup_offset_setter_withstretch_funcaddr_2+4], ax
+   IF REQUIRE_FPU EQ 1
+   ELSE
+      mov       word ptr ds:[SELFMODIFY_set_top_lookup_offset_setter_withstretch_funcaddr_2+4], ax
+   ENDIF
 ENDIF
 lodsw
 mov       word ptr ds:[SELFMODIFY_set_top_lookup_offset_setter_nostretch_funcaddr+4], ax
@@ -9092,6 +9128,56 @@ IF COMPISA GE COMPILE_386
    ALIGN_MACRO
 
 ELSE
+IF REQUIRE_FPU EQ 1
+
+   main_3232_div_TWOSIDED:
+   public main_3232_div_TWOSIDED
+
+   PUSH   CX
+   PUSH   BX
+
+   MOV    BX, SP
+
+   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+   FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
+   WAIT
+   FIDIV  DWORD PTR ss:[BX]
+   WAIT
+   FISTP  DWORD PTR ss:[BX]
+   WAIT
+   POP    AX
+   POP    CX
+
+   ; cx:ax is result
+   test   cl, cl
+   ; cx:ax is result
+   test cl, cl
+   jz   do_stretch_draw_fpu_bottop
+   do_nostretch_draw_fpu_bottop:
+   
+      mov   byte ptr ds:[SELFMODIFY_BSP_set_dc_iscale_hi_top+2], cl
+      mov   byte ptr ds:[SELFMODIFY_BSP_set_dc_iscale_hi_bot+2], cl
+
+      SELFMODIFY_set_top_lookup_offset_setter_nostretch_funcaddr:
+      mov   word ptr ds:[SELFMODIFY_COLFUNC_set_func_offset_top], 01000h
+      ENSUREALIGN_085:
+      SELFMODIFY_set_bot_lookup_offset_setter_nostretch_funcaddr:
+      mov   word ptr ds:[SELFMODIFY_COLFUNC_set_func_offset_bot], 01000h
+      ENSUREALIGN_086:
+
+   jmp  FastDiv3232FFFF_done_TWOSIDED
+   ALIGN_MACRO
+   do_stretch_draw_fpu_bottop:
+      SELFMODIFY_set_top_lookup_offset_setter_withstretch_funcaddr_1:
+      mov   word ptr ds:[SELFMODIFY_COLFUNC_set_func_offset_top], 01000h
+      ENSUREALIGN_087:
+      SELFMODIFY_set_bot_lookup_offset_setter_withstretch_funcaddr_1:
+      mov   word ptr ds:[SELFMODIFY_COLFUNC_set_func_offset_bot], 01000h
+      ENSUREALIGN_088:
+
+   jmp FastDiv3232FFFF_done_TWOSIDED 
+
+ELSE
 
    test cx, cx
    jne main_3232_div_TWOSIDED
@@ -9295,7 +9381,8 @@ ENDM
 
 
 
-ENDIF
+ENDIF ; fpu
+ENDIF ; 286
 
 
 ALIGN_MACRO
