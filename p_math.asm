@@ -1060,46 +1060,6 @@ IF COMPISA LE COMPILE_286
 
 
 
-COMMENT @
-ALIGN_MACRO
-PROC   div48_32_MapLocal_FPU_
-PUBLIC div48_32_MapLocal_FPU_
-
-; CWD:DX:AX:00 / CX:BX
-
-
-
-PUSH   CX
-PUSH   BX
-XCHG   AX, CX 
-XCHG   AX, DX
-CWD
-PUSH   DX   ; dx sign.
-PUSH   AX   ; dx
-PUSH   CX   ; ax
-
-XOR    AX, AX
-PUSH   AX   ; 0  ; or push zero. 
-MOV    BX, SP
-FILD   QWORD PTR ss:[BX]
-WAIT
-FIDIV  DWORD PTR ss:[BX + 8]
-;MOV    WORD  PTR ss:[BX], 0FFFh
-WAIT
-;FLDCW  WORD  PTR ss:[BX]
-FISTP  DWORD PTR ss:[BX + 8]
-;MOV    WORD  PTR ss:[BX], 02FFh
-WAIT
-;FLDCW  WORD  PTR ss:[BX]
-ADD    SP, 8   ; todo lea sp, bx+8?
-POP    AX
-POP    DX
-RET
-
-
-ENDP
-@
-
   do_simple_div:
 ; high word is DX:AX / BX
 ; low word: divide remainder << 16 / BX
@@ -1193,29 +1153,22 @@ IF REQUIRE_FPU EQ 1
 
   PUSH   CX
   PUSH   BX
+  MOV    BX, SP
   XCHG   AX, CX 
   XCHG   AX, DX
   CWD
   PUSH   DX   ; dx sign.
   PUSH   AX   ; dx
   PUSH   CX   ; ax
-
   XOR    AX, AX
   PUSH   AX   ; 0  ; or push zero. 
-  MOV    BX, SP
-
-  ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-  FILD   QWORD PTR ss:[BX]
+  FILD   QWORD PTR ss:[BX-8]
+  WAIT   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
+  FIDIV  DWORD PTR ss:[BX]  
   WAIT
-  FIDIV  DWORD PTR ss:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 0FFFh
+  FISTP  DWORD PTR ss:[BX]
+  mov    sp, bx
   WAIT
-  ;FLDCW  WORD  PTR ss:[BX]
-  FISTP  DWORD PTR ss:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 02FFh
-  WAIT
-  ;FLDCW  WORD  PTR ss:[BX]
-  ADD    SP, 8   ; todo lea sp, bx+8?
   POP    AX
   POP    DX
 
@@ -1528,26 +1481,25 @@ IF REQUIRE_FPU EQ 1
 
   ; CWD:AX:00:00 / CX:BX
 
+; todo write to a static area?
+
   PUSH   CX
   PUSH   BX
+  MOV    BX, SP
   CWD   ; cwd whole number (should  be guaranteed zero)
   PUSH   DX ; cwd ax, zero
   PUSH   AX ; AX whole
   ; todo xor dx, dx possibly necessary?
   PUSH   DX ; zero
   PUSH   DX ; zero
-  MOV    BX, SP
-  FILD   QWORD PTR DS:[BX]
+  FILD   QWORD PTR DS:[BX - 8]
   WAIT
-  FIDIV  DWORD PTR DS:[BX + 8]
-  ;MOV    WORD  PTR DS:[BX], 0EFFh
+  FIDIV  DWORD PTR DS:[BX]
   WAIT
-  ;FLDCW  WORD  PTR DS:[BX]
-  FISTP  DWORD PTR DS:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 02FFh
+  FISTP  DWORD PTR DS:[BX]
+  mov    sp, bx
   WAIT
-  ;FLDCW  WORD  PTR DS:[BX]
-  ADD    SP, 8  ; todo lea sp, bx + 8?
+
   POP    AX
   POP    DX
 

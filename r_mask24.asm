@@ -2771,13 +2771,9 @@ IF REQUIRE_FPU EQ 1
    FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
    WAIT
    FIDIV  DWORD PTR ss:[BX]
-   ;MOV    WORD  PTR ss:[BX], 0FFFh
    WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
    FISTP  DWORD PTR ss:[BX]
-   ;MOV    WORD  PTR ss:[BX], 02FFh
    WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
    POP    AX
    mov    word ptr cs:[SELFMODIFY_MASKED_set_dc_iscale_lo+1 - OFFSET R_MASK24_STARTMARKER_], ax
    POP    dx

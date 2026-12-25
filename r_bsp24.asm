@@ -544,29 +544,24 @@ IF REQUIRE_FPU EQ 1
 
   PUSH   CX
   PUSH   BX
+  MOV    BX, SP
   XCHG   AX, CX 
   XCHG   AX, DX
   CWD
   PUSH   DX   ; dx sign.
   PUSH   AX   ; dx
   PUSH   CX   ; ax
-
   XOR    AX, AX
   PUSH   AX   ; 0  ; or push zero. 
-  MOV    BX, SP
 
   ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-  FILD   QWORD PTR ss:[BX]
+  FILD   QWORD PTR ss:[BX-8]
   WAIT
-  FIDIV  DWORD PTR ss:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 0FFFh
+  FIDIV  DWORD PTR ss:[BX]
   WAIT
-  ;FLDCW  WORD  PTR ss:[BX]
-  FISTP  DWORD PTR ss:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 02FFh
+  FISTP  DWORD PTR ss:[BX]
+  mov    sp, bx
   WAIT
-  ;FLDCW  WORD  PTR ss:[BX]
-  ADD    SP, 8   ; todo lea sp, bx+8?
   POP    AX
   POP    DX
 
@@ -1405,24 +1400,20 @@ IF REQUIRE_FPU EQ 1
 
   PUSH   CX
   PUSH   BX
+  MOV    BX, SP
   CWD   ; cwd whole number (should  be guaranteed zero)
   PUSH   DX ; cwd ax, zero
   PUSH   AX ; AX whole
   ; todo xor dx, dx possibly necessary?
   PUSH   DX ; zero
   PUSH   DX ; zero
-  MOV    BX, SP
-  FILD   QWORD PTR DS:[BX]
+  FILD   QWORD PTR DS:[BX-8]
   WAIT
-  FIDIV  DWORD PTR DS:[BX + 8]
-  ;MOV    WORD  PTR DS:[BX], 0FFFh
+  FIDIV  DWORD PTR DS:[BX]
   WAIT
-  ;FLDCW  WORD  PTR DS:[BX]
-  FISTP  DWORD PTR DS:[BX + 8]
-  ;MOV    WORD  PTR ss:[BX], 02FFh
+  FISTP  DWORD PTR DS:[BX]
+  mov    sp, bx
   WAIT
-  ;FLDCW  WORD  PTR DS:[BX]
-  ADD    SP, 8  ; todo lea sp, bx + 8?
   POP    AX
   POP    DX
 
@@ -1864,17 +1855,14 @@ IF REQUIRE_FPU EQ 1
    PUSH   CX
    PUSH   BX
    MOV    BX, SP
-   xor    cx, cx
-   PUSH   CX   ; zero
+   FILD   DWORD PTR ss:[BX]
+
    PUSH   DX   ; dx:ax
    PUSH   AX   ; dx:ax
-   PUSH   CX   ; zero
-   
-   FILD   QWORD PTR ss:[BX - 8]
    WAIT
-   FIDIV  DWORD PTR ss:[BX]
+   FIDIVR  DWORD PTR ss:[BX-4]
    WAIT
-   FMUL   DWORD PTR ds:[FPU_SHIFT_RIGHT_5_MUL_CONSTANT] ; ds = cs
+   FMUL   DWORD PTR ds:[FPU_SHIFT_LEFT_11_MUL_CONSTANT] ; ds = cs
    MOV SP, BX
    WAIT
    FISTP  DWORD PTR ss:[BX]
@@ -1888,7 +1876,11 @@ IF REQUIRE_FPU EQ 1
 
    ALIGN_MACRO
    FPU_SHIFT_RIGHT_5_MUL_CONSTANT:
-   dw 0000h, 03d00h, 0000h, 0000h
+   ;dw 0000h, 03d00h
+   FPU_SHIFT_LEFT_11_MUL_CONSTANT:
+   dw 0000, 04500h
+   FPU_SHIFT_RIGHT_21_MUL_CONSTANT:
+   dw 0000, 03500h
 
 ELSE
 
@@ -2236,6 +2228,7 @@ IF REQUIRE_FPU EQ 1
 
    PUSH   CX
    PUSH   BX
+   MOV    BX, SP
    XCHG   AX, CX 
    XCHG   AX, DX
    CWD
@@ -2245,20 +2238,15 @@ IF REQUIRE_FPU EQ 1
 
    XOR    AX, AX
    PUSH   AX   ; 0  ; or push zero. 
-   MOV    BX, SP
 
    ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-   FILD   QWORD PTR ss:[BX]
+   FILD   QWORD PTR ss:[BX - 8]
    WAIT
-   FIDIV  DWORD PTR ss:[BX + 8]
-   ;MOV    WORD  PTR ss:[BX], 0FFFh
+   FIDIV  DWORD PTR ss:[BX]
    WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
-   FISTP  DWORD PTR ss:[BX + 8]
-   ;MOV    WORD  PTR ss:[BX], 02FFh
+   FISTP  DWORD PTR ss:[BX]
+   mov    sp, bx
    WAIT
-   ;FLDCW  WORD  PTR ss:[BX]
-   ADD    SP, 8   ; todo lea sp, bx+8?
    POP    AX
    POP    DX
 
