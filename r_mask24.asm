@@ -2760,15 +2760,15 @@ got_colormap:
 IF REQUIRE_FPU EQ 1
 
    ; inlined
-   ; div by 0000:FFFF
+   ; div by FFFF:FFFF
 
+   FLD    ST(0)  ; dupe 0xFFFFFFFF constant
    PUSH   CX
    PUSH   BX
 
    MOV    BX, SP
 
    ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-   FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
    WAIT
    FIDIV  DWORD PTR ss:[BX]
    WAIT
@@ -3020,15 +3020,6 @@ call R_DrawSingleMaskedColumn_  ;todo inline here, jump from above case? both ju
 
 jmp   update_maskedtexturecol_finish_loop_iter
 ENDP
-
-IF REQUIRE_FPU EQ 1
-ALIGN_MACRO
-FPU_FFFFFFFF_CONSTANT:
-dw 00000h, 0FFE0h, 0FFFFh,  041EFh
-FPU_100000000_CONSTANT:
-dw 00000h, 04F80h, 00000h,  00000h
-
-ENDIF
 
 ; todo constants
 PATCH_TEXTURE_SEGMENT = 05000h

@@ -701,6 +701,48 @@ ENDP
 ALIGN_MACRO
 PROC R_PointToAngle_ NEAR  ;todo needs another look
 
+IF  DO_FPATAN_RPTA EQ 1 AND REQUIRE_FPU EQ 1
+
+
+
+PUSH   CX
+PUSH   BX
+MOV    BX, SP
+FILD   DWORD PTR SS:[BX]
+PUSH   DX  
+PUSH   AX 
+WAIT
+FILD   DWORD PTR SS:[BX-4]
+WAIT
+FPATAN         ; calculate atan2 of st(0) as x and st(1) as y. pops X off stack
+mov    sp, bx  ; shorten later instruction
+WAIT 
+FMUL   QWORD PTR cs:[RADIANS_TO_ANGLE] ; convert to radians format
+WAIT
+FISTP  DWORD PTR ss:[bx] ; store qword, pop stack.. todo use stack?
+WAIT
+
+pop    ax
+pop    dx ; truncate high bits. radians will wrap around in 32 bits.
+
+
+
+ret ; todo out of bounds check?
+
+ALIGN_MACRO
+RADIANS_TO_ANGLE:
+; (2<<32) / (2*pi)
+;  low bits        hi bits
+;dw 0C883h, 06DC9h, 05F30h, 041C4h
+;dw 0C834h, 06DC9h, 05F30h, 041C4h
+;dq 683565275.5764316
+; todo zero318 said ; 
+dq 041C45F306DA10A22h
+;                  result  x     y   9999
+
+
+ELSE
+
 ; inputs:
 ; DX:AX = x  (32 bit fixed pt 16:16)
 ; CX:BX = y  (32 bit fixed pt 16:16)
@@ -952,7 +994,7 @@ ret  ; this was a bad return?
 
 ENDP
 
-
+ENDIF
 
 
 ;   
@@ -1862,7 +1904,7 @@ IF REQUIRE_FPU EQ 1
    WAIT
    FIDIVR  DWORD PTR ss:[BX-4]
    WAIT
-   FMUL   DWORD PTR ds:[FPU_SHIFT_LEFT_11_MUL_CONSTANT] ; ds = cs
+   FMUL   st(0), st(2)  ; FPU_SHIFT_LEFT_11_MUL_CONSTANT
    MOV SP, BX
    WAIT
    FISTP  DWORD PTR ss:[BX]
@@ -1874,11 +1916,6 @@ IF REQUIRE_FPU EQ 1
    POP    DX  ; todo is dx even used? add sp 2 faster?
    ret
 
-   ALIGN_MACRO
-   FPU_SHIFT_LEFT_11_MUL_CONSTANT:
-   dw 0000, 04500h
-   FPU_FFFFFFFF_CONSTANT:
-   dw 00000h, 0FFE0h, 0FFFFh,  041EFh
 
 ELSE
 
@@ -5788,7 +5825,7 @@ IF COMPISA GE COMPILE_386
 ELSE
 
    test cx, cx
-   jne  main_3232_div
+   jne  main_3232_div ; todo bench fpu not branching.
 
    cwd
 
@@ -5850,7 +5887,7 @@ ENSUREALIGN_011:
 
 jmp   increment_loop_values_full
 
-   ALIGN_MACRO
+ALIGN_MACRO
 
 IF COMPISA GE COMPILE_386
 ELSE
@@ -5860,13 +5897,12 @@ IF REQUIRE_FPU EQ 1
    main_3232_div:
    public main_3232_div
 
+   FLD    ST(0)  ; dupe 0xFFFFFFFF constant
    PUSH   CX
    PUSH   BX
-
    MOV    BX, SP
 
    ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-   FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
    WAIT
    FIDIV  DWORD PTR ss:[BX]
    WAIT
@@ -9133,13 +9169,12 @@ IF REQUIRE_FPU EQ 1
    main_3232_div_TWOSIDED:
    public main_3232_div_TWOSIDED
 
+   FLD    ST(0)  ; dupe 0xFFFFFFFF constant
    PUSH   CX
    PUSH   BX
-
    MOV    BX, SP
 
    ; TODO improve the SS/DS situation. perhaps push ss pop ds in the caller if its a rare case.
-   FLD    QWORD PTR cs:[FPU_FFFFFFFF_CONSTANT]
    WAIT
    FIDIV  DWORD PTR ss:[BX]
    WAIT

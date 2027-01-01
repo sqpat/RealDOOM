@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Sep  3 2024 02:05:05 (32-bit)
 Copyright (c) 2002-2024 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/12/25 11:49:54
+Created on:       26/12/28 14:35:59
 Executable Image: doomout.exe
 creating a DOS executable
 
@@ -13,7 +13,7 @@ creating a DOS executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          064d:0000            00000f00
+DGROUP                          064f:0000            00000f00
 
 
 
@@ -24,36 +24,36 @@ DGROUP                          064d:0000            00000f00
 Segment                Class          Group          Address         Size
 =======                =====          =====          =======         ====
 
-I_START_TEXT           CODE           AUTO           0000:0000       000000de
-D_INIT_TEXT            CODE           AUTO           0000:00de       00000dfb
-ST_INIT_TEXT           CODE           AUTO           0000:0eda       00000207
-R_INIT_TEXT            CODE           AUTO           0000:10e2       000007de
-W_INIT_TEXT            CODE           AUTO           0000:18c0       0000016e
-I_INIT_TEXT            CODE           AUTO           0000:1a2e       000001cf
-Z_INIT_TEXT            CODE           AUTO           0000:1bfe       00000859
-S_SBINIT_TEXT          CODE           AUTO           0000:2458       000002a5
-P_INIT_TEXT            CODE           AUTO           0000:26fe       0000026f
-I_QUIT_TEXT            CODE           AUTO           0000:296e       0000021b
-D_NET_TEXT             CODE           AUTO           0000:2b8a       000000e1
-G_GAME_TEXT            CODE           AUTO           0000:2c6c       000002f4
-G_DEMO_TEXT            CODE           AUTO           0000:2f60       00000269
-M_MISC_TEXT            CODE           AUTO           0000:31ca       000000cd
-D_DMX_TEXT             CODE           AUTO           0000:3298       000000d3
-D_INT_TEXT             CODE           AUTO           0000:336c       00000142
-MEMORY_TEXT            CODE           AUTO           0000:34ae       00000000
-MATH_TEXT              CODE           AUTO           0000:34ae       00000080
-MAIN_TEXT              CODE           AUTO           0000:352e       0000127f
-G_SETUP_TEXT           CODE           AUTO           0000:47ae       0000021d
-R_SETUP_TEXT           CODE           AUTO           0000:49cc       000002d1
-S_SBSFX_TEXT           CODE           AUTO           0000:4c9e       00000d38
-F_FILE_TEXT            CODE           AUTO           0000:59d6       00000413
-W_WAD_TEXT             CODE           AUTO           0000:5dea       0000031b
-V_VIDEO_TEXT           CODE           AUTO           0000:6106       000000f8
-Z_ZONE_TEXT            CODE           AUTO           0000:61fe       000002ce
-_NULL                  BEGDATA        DGROUP         064d:0000       00000010
-_FIXEDDATA             DATA           DGROUP         064e:0000       00000ae4
-_DATA                  DATA           DGROUP         06fc:0004       00000000
-STACK                  STACK          DGROUP         06fd:0000       00000400
+I_START_TEXT           CODE           AUTO           0000:0000       00000101
+D_INIT_TEXT            CODE           AUTO           0000:0102       00000dfb
+ST_INIT_TEXT           CODE           AUTO           0000:0efe       00000207
+R_INIT_TEXT            CODE           AUTO           0000:1106       000007de
+W_INIT_TEXT            CODE           AUTO           0000:18e4       0000016e
+I_INIT_TEXT            CODE           AUTO           0000:1a52       000001cf
+Z_INIT_TEXT            CODE           AUTO           0000:1c22       00000859
+S_SBINIT_TEXT          CODE           AUTO           0000:247c       000002a5
+P_INIT_TEXT            CODE           AUTO           0000:2722       0000026f
+I_QUIT_TEXT            CODE           AUTO           0000:2992       0000021b
+D_NET_TEXT             CODE           AUTO           0000:2bae       000000e1
+G_GAME_TEXT            CODE           AUTO           0000:2c90       000002f4
+G_DEMO_TEXT            CODE           AUTO           0000:2f84       00000269
+M_MISC_TEXT            CODE           AUTO           0000:31ee       000000cd
+D_DMX_TEXT             CODE           AUTO           0000:32bc       000000d3
+D_INT_TEXT             CODE           AUTO           0000:3390       00000142
+MEMORY_TEXT            CODE           AUTO           0000:34d2       00000000
+MATH_TEXT              CODE           AUTO           0000:34d2       00000080
+MAIN_TEXT              CODE           AUTO           0000:3552       0000127f
+G_SETUP_TEXT           CODE           AUTO           0000:47d2       0000021d
+R_SETUP_TEXT           CODE           AUTO           0000:49f0       000002d1
+S_SBSFX_TEXT           CODE           AUTO           0000:4cc2       00000d38
+F_FILE_TEXT            CODE           AUTO           0000:59fa       00000413
+W_WAD_TEXT             CODE           AUTO           0000:5e0e       0000031b
+V_VIDEO_TEXT           CODE           AUTO           0000:612a       000000f8
+Z_ZONE_TEXT            CODE           AUTO           0000:6222       000002ce
+_NULL                  BEGDATA        DGROUP         064f:0000       00000010
+_FIXEDDATA             DATA           DGROUP         0650:0000       00000ae4
+_DATA                  DATA           DGROUP         06fe:0004       00000000
+STACK                  STACK          DGROUP         06ff:0000       00000400
 
 
                         +----------------+
@@ -67,306 +67,306 @@ Address        Symbol
 =======        ======
 
 Module: i_start.obj(i_start.ASM)
-064d:0000*     __nullarea
+064f:0000*     __nullarea
 0000:0000      _realdoomstart_
-0000:00de*     I_START_ENDMARKER_
+0000:0101*     I_START_ENDMARKER_
 0000:0000*     I_START_STARTMARKER_
 Module: d_init.obj(d_init.ASM)
-0000:0d54      I_InitGraphics_
-0000:0ed9*     D_INIT_ENDMARKER_
-0000:0cd2*     D_DrawTitle_
-0000:00de*     D_INIT_STARTMARKER_
-0000:0e9a*     M_CheckParm_CS_
-0000:0e17      G_BeginRecording_
-0000:0145      D_DoomMain2_
-0000:0a45*     M_LoadDefaults_
-0000:0bf5*     M_ScanTranslateDefaults_
-0000:0e4e      D_DoomMain_
-0000:0e9c      M_CheckParm_
-0000:0e7e*     locallib_strlwr_
+0000:0d78      I_InitGraphics_
+0000:0efd*     D_INIT_ENDMARKER_
+0000:0cf6*     D_DrawTitle_
+0000:0102*     D_INIT_STARTMARKER_
+0000:0ebe*     M_CheckParm_CS_
+0000:0e3b      G_BeginRecording_
+0000:0169      D_DoomMain2_
+0000:0a69*     M_LoadDefaults_
+0000:0c19*     M_ScanTranslateDefaults_
+0000:0e72      D_DoomMain_
+0000:0ec0      M_CheckParm_
+0000:0ea2*     locallib_strlwr_
 Module: st_init.obj(st_init.ASM)
-0000:0eda*     ST_INIT_STARTMARKER_
-0000:10e1*     ST_INIT_ENDMARKER_
-0000:0f82      ST_Init_
+0000:0efe*     ST_INIT_STARTMARKER_
+0000:1105*     ST_INIT_ENDMARKER_
+0000:0fa6      ST_Init_
 Module: r_init.obj(r_init.ASM)
-0000:144a*     R_InitTextures_
-0000:16e9      R_Init_
-0000:116c*     R_GenerateLookup_
-0000:187e*     W_CacheLumpNumDirectSmall_
+0000:146e*     R_InitTextures_
+0000:170d      R_Init_
+0000:1190*     R_GenerateLookup_
+0000:18a2*     W_CacheLumpNumDirectSmall_
 Module: w_init.obj(w_init.ASM)
-0000:18c0*     W_INIT_STARTMARKER_
-0000:1a2e*     W_INIT_ENDMARKER_
-0000:18ec      W_AddFile_
+0000:18e4*     W_INIT_STARTMARKER_
+0000:1a52*     W_INIT_ENDMARKER_
+0000:1910      W_AddFile_
 Module: i_init.obj(i_init.ASM)
-0000:1bfd*     I_INIT_ENDMARKER_
-0000:1aa2      I_Init_
-0000:1a2e*     I_INIT_STARTMARKER_
+0000:1c21*     I_INIT_ENDMARKER_
+0000:1ac6      I_Init_
+0000:1a52*     I_INIT_STARTMARKER_
 Module: z_init.obj(z_init.ASM)
-0000:1f97*     Z_ReadFileRegionWithIndex_
-0000:1bfe      _doomdata_bin_string
-0000:2457*     Z_INIT_ENDMARKER_
-0000:225a      Z_LoadBinaries_
-0000:1f16      Z_GetEMSPageMap_
-0000:1df8*     Z_CheckEMSDriverPresence_
-0000:2066*     Z_DoRenderCodeLoad_
-0000:1bfe*     Z_INIT_STARTMARKER_
-0000:1e63      Z_InitEMS_
-0000:1fef*     Z_QuickMapRender4000_
-0000:1fd9      Z_QuickMapMaskedExtraData_
-0000:2005*     Z_QuickMapVisplanePage_
+0000:1fbb*     Z_ReadFileRegionWithIndex_
+0000:1c22      _doomdata_bin_string
+0000:247b*     Z_INIT_ENDMARKER_
+0000:227e      Z_LoadBinaries_
+0000:1f3a      Z_GetEMSPageMap_
+0000:1e1c*     Z_CheckEMSDriverPresence_
+0000:208a*     Z_DoRenderCodeLoad_
+0000:1c22*     Z_INIT_STARTMARKER_
+0000:1e87      Z_InitEMS_
+0000:2013*     Z_QuickMapRender4000_
+0000:1ffd      Z_QuickMapMaskedExtraData_
+0000:2029*     Z_QuickMapVisplanePage_
 Module: s_sbinit.obj(s_sbinit.ASM)
-0000:26c8      SB_StartInit_
-0000:26fd*     S_SBINIT_ENDMARKER_
-0000:2651*     SB_InitCard_
-0000:2458*     S_SBINIT_STARTMARKER_
-0000:24bf*     SB_SaveVoiceVolume_
-0000:24b0*     SB_ReadMixer_
-0000:2612*     SB_GetDSPVersion_
-0000:24e7*     SB_DSP2xx_BeginPlayback_
-0000:24fc*     SB_DSP4xx_BeginPlayback_
-0000:25b5*     SB_SetupPlayback_
-0000:2511*     DMA_SetupTransfer_
-0000:2592*     SB_EnableInterrupt_
+0000:26ec      SB_StartInit_
+0000:2721*     S_SBINIT_ENDMARKER_
+0000:2675*     SB_InitCard_
+0000:247c*     S_SBINIT_STARTMARKER_
+0000:24e3*     SB_SaveVoiceVolume_
+0000:24d4*     SB_ReadMixer_
+0000:2636*     SB_GetDSPVersion_
+0000:250b*     SB_DSP2xx_BeginPlayback_
+0000:2520*     SB_DSP4xx_BeginPlayback_
+0000:25d9*     SB_SetupPlayback_
+0000:2535*     DMA_SetupTransfer_
+0000:25b6*     SB_EnableInterrupt_
 Module: p_init.obj(p_init.ASM)
-0000:296d*     P_INIT_ENDMARKER_
-0000:274a      P_Init_
-0000:26fe*     P_INIT_STARTMARKER_
-0000:26ff*     R_InstallSpriteLump_
+0000:2991*     P_INIT_ENDMARKER_
+0000:276e      P_Init_
+0000:2722*     P_INIT_STARTMARKER_
+0000:2723*     R_InstallSpriteLump_
 Module: i_quit.obj(i_quit.ASM)
-0000:29ce*     I_ShutdownWads_
-0000:2b89*     I_QUIT_ENDMARKER_
-0000:296e*     I_QUIT_STARTMARKER_
-0000:2b39      exit_
-0000:2b59*     __exit_with_msg_
-0000:2ae0      I_Quit_
-0000:2b59*     __do_exit_with_msg_
-0000:2975*     Z_ShutdownEMS_
-0000:2afc      I_Error_
+0000:29f2*     I_ShutdownWads_
+0000:2bad*     I_QUIT_ENDMARKER_
+0000:2992*     I_QUIT_STARTMARKER_
+0000:2b5d      exit_
+0000:2b7d*     __exit_with_msg_
+0000:2b04      I_Quit_
+0000:2b7d*     __do_exit_with_msg_
+0000:2999*     Z_ShutdownEMS_
+0000:2b20      I_Error_
 Module: d_net.obj(d_net.ASM)
-0000:2b8a      NetUpdateFromPhysics_
-0000:2bd8      TryRunTics_
-0000:2b92      NetUpdateFromRender_
-0000:2b8a*     D_NET_STARTMARKER_
-0000:2c6b*     D_NET_ENDMARKER_
+0000:2bae      NetUpdateFromPhysics_
+0000:2bfc      TryRunTics_
+0000:2bb6      NetUpdateFromRender_
+0000:2bae*     D_NET_STARTMARKER_
+0000:2c8f*     D_NET_ENDMARKER_
 Module: g_game.obj(g_game.ASM)
-0000:2c6c      _wianimfilepos
-0000:2c76      R_FlatNumForName_
-0000:2c70      _wianimcodesize
-0000:2dca      G_Ticker_
-0000:2f60*     G_GAME_ENDMARKER_
-0000:2c72      R_FlatNumForName_FAR_
-0000:2c6c*     G_GAME_STARTMARKER_
+0000:2c90      _wianimfilepos
+0000:2c9a      R_FlatNumForName_
+0000:2c94      _wianimcodesize
+0000:2dee      G_Ticker_
+0000:2f84*     G_GAME_ENDMARKER_
+0000:2c96      R_FlatNumForName_FAR_
+0000:2c90*     G_GAME_STARTMARKER_
 Module: g_demo.obj(g_demo.ASM)
-0000:30ed      G_WriteDemoTiccmd_
-0000:31c9*     G_DEMO_ENDMARKER_
-0000:314b      G_CheckDemoStatus_
-0000:3176*     end_playback
-0000:2ffe      D_DoAdvanceDemo_
-0000:2fe3*     G_DeferedPlayDemo_
-0000:2fe1      _pagename
-0000:30bf      G_ReadDemoTiccmd_
-0000:2f60*     G_DEMO_STARTMARKER_
-0000:2fdf      _pagetic
+0000:3111      G_WriteDemoTiccmd_
+0000:31ed*     G_DEMO_ENDMARKER_
+0000:316f      G_CheckDemoStatus_
+0000:319a*     end_playback
+0000:3022      D_DoAdvanceDemo_
+0000:3007*     G_DeferedPlayDemo_
+0000:3005      _pagename
+0000:30e3      G_ReadDemoTiccmd_
+0000:2f84*     G_DEMO_STARTMARKER_
+0000:3003      _pagetic
 Module: m_misc.obj(m_misc.ASM)
-0000:31d6      M_WriteFile_
-0000:3210      M_ReadFile_
-0000:326c      M_AdvanceWriteFile_
-0000:3297*     M_MISC_ENDMARKER_
-0000:31ca      M_InitFileForWrite_
-0000:31ca*     M_MISC_STARTMARKER_
-0000:3201      M_InitAndReadFile_
-0000:327a      M_AdvanceLoadFile_
+0000:31fa      M_WriteFile_
+0000:3234      M_ReadFile_
+0000:3290      M_AdvanceWriteFile_
+0000:32bb*     M_MISC_ENDMARKER_
+0000:31ee      M_InitFileForWrite_
+0000:31ee*     M_MISC_STARTMARKER_
+0000:3225      M_InitAndReadFile_
+0000:329e      M_AdvanceLoadFile_
 Module: d_dmx.obj(d_dmx.ASM)
-0000:329a      _TS_Installed
-0000:3298*     D_DMX_STARTMARKER_
-0000:32c0      TS_ServiceScheduleIntEnabled_
-0000:329b      _OldInt8
-0000:3300      _SELFMODIFY_enable_mus_task
-0000:336b*     D_DMX_ENDMARKER_
+0000:32be      _TS_Installed
+0000:32bc*     D_DMX_STARTMARKER_
+0000:32e4      TS_ServiceScheduleIntEnabled_
+0000:32bf      _OldInt8
+0000:3324      _SELFMODIFY_enable_mus_task
+0000:338f*     D_DMX_ENDMARKER_
 Module: d_int.obj(d_int.ASM)
-0000:337c      MUS_ServiceRoutine_
-0000:34ae*     D_INTERRUPT_ENDMARKER_
-0000:336c*     D_INTERRUPT_STARTMARKER_
+0000:33a0      MUS_ServiceRoutine_
+0000:34d2*     D_INTERRUPT_ENDMARKER_
+0000:3390*     D_INTERRUPT_STARTMARKER_
 Module: math.obj(math.ASM)
-0000:34dc      FastDiv32u16u_
-0000:34ca*     ENSUREALIGN_906
-0000:34f4*     FastDiv3216u_
-0000:34ae      FixedMul_
+0000:3500      FastDiv32u16u_
+0000:34ee*     ENSUREALIGN_906
+0000:3518*     FastDiv3216u_
+0000:34d2      FixedMul_
 Module: main.obj(main.ASM)
-0000:361e      __old_int00
-0000:428b      DEBUG_PRINT_NOARG_
-0000:4592      D_ProcessEvents_Render_
-0000:410b      locallib_strcpy_
-0000:4277*     locallib_printstringfar_
-0000:413c      locallib_toupper_
-0000:4543      DEBUG_PRINT_
-0000:47a2      divexception_handler_
-0000:40c5      combine_strings_
-0000:3c29      _used_defaultfile
-0000:361a      _oldkeyboardisr
-0000:3616      _sidemove
-0000:403d*     I_UpdateNoBlit_
-0000:47ad*     D_MAIN_ENDMARKER_
-0000:3612      _forwardmove
-0000:3f28      I_SetPalette_
-0000:388a      _scantokey
-0000:3f95*     I_UpdateBox_
-0000:4279*     locallib_printstringnear_
-0000:4422      _SELFMODIFY_R_RENDERPLAYERVIEW_CALL
-0000:3624      _timingdemo
-0000:3da7      _defaults
-0000:46dc*     D_DoomLoop_
-0000:352e*     D_MAIN_STARTMARKER_
-0000:419b*     locallib_printhex_
-0000:35c2      BASE_CHEAT_ADDRESS
-0000:4131*     locallib_tolower_
-0000:3f20      I_SetPalette_FromMenu_
-0000:436c*     D_Display_
-0000:36cc      I_KeyboardISR_
-0000:45a0      D_ProcessEvents_
-0000:3be8      CopyString13_
-0000:411f*     locallib_strlen_
-0000:390a      G_BuildTiccmd_
-0000:3804      _localcmds
-0000:3626      cht_CheckCheat_Far_
-0000:4746      Z_ClearDeadCode_
-0000:417a      putchar_stdout_
-0000:4289      DEBUG_PRINT_NOARG_CS_
-0000:433a      locallib_dos_setvect_
-0000:40e9      locallib_strcmp_
-0000:4330      locallib_dos_getvect_
-0000:4200*     locallib_printdecimal_
-0000:4147      copystr8_
-0000:3e80      M_SaveDefaults_
-0000:46a9      getStringByIndex_
-0000:3623      _singletics
-0000:4160*     locallib_createhexnibble_
-0000:428b      locallib_printf_
-0000:4557      S_ResumeSound_
-0000:36fc      I_StartTic_
+0000:3642      __old_int00
+0000:42af      DEBUG_PRINT_NOARG_
+0000:45b6      D_ProcessEvents_Render_
+0000:412f      locallib_strcpy_
+0000:429b*     locallib_printstringfar_
+0000:4160      locallib_toupper_
+0000:4567      DEBUG_PRINT_
+0000:47c6      divexception_handler_
+0000:40e9      combine_strings_
+0000:3c4d      _used_defaultfile
+0000:363e      _oldkeyboardisr
+0000:363a      _sidemove
+0000:4061*     I_UpdateNoBlit_
+0000:47d1*     D_MAIN_ENDMARKER_
+0000:3636      _forwardmove
+0000:3f4c      I_SetPalette_
+0000:38ae      _scantokey
+0000:3fb9*     I_UpdateBox_
+0000:429d*     locallib_printstringnear_
+0000:4446      _SELFMODIFY_R_RENDERPLAYERVIEW_CALL
+0000:3648      _timingdemo
+0000:3dcb      _defaults
+0000:4700*     D_DoomLoop_
+0000:3552*     D_MAIN_STARTMARKER_
+0000:41bf*     locallib_printhex_
+0000:35e6      BASE_CHEAT_ADDRESS
+0000:4155*     locallib_tolower_
+0000:3f44      I_SetPalette_FromMenu_
+0000:4390*     D_Display_
+0000:36f0      I_KeyboardISR_
+0000:45c4      D_ProcessEvents_
+0000:3c0c      CopyString13_
+0000:4143*     locallib_strlen_
+0000:392e      G_BuildTiccmd_
+0000:3828      _localcmds
+0000:364a      cht_CheckCheat_Far_
+0000:476a      Z_ClearDeadCode_
+0000:419e      putchar_stdout_
+0000:42ad      DEBUG_PRINT_NOARG_CS_
+0000:435e      locallib_dos_setvect_
+0000:410d      locallib_strcmp_
+0000:4224*     locallib_printdecimal_
+0000:4354      locallib_dos_getvect_
+0000:416b      copystr8_
+0000:3ea4      M_SaveDefaults_
+0000:46cd      getStringByIndex_
+0000:3647      _singletics
+0000:4184*     locallib_createhexnibble_
+0000:42af      locallib_printf_
+0000:3720      I_StartTic_
+0000:457b      S_ResumeSound_
 Module: g_setup.obj(g_setup.ASM)
-0000:47d2      R_CheckTextureNumForName_
-0000:49cb*     G_SETUP_ENDMARKER_
-0000:4818      R_TextureNumForName_FAR_
-0000:47ae*     G_SETUP_STARTMARKER_
-0000:481c      R_TextureNumForName_
-0000:483a      G_InitNew_
-0000:4958      G_DoLoadLevel_
+0000:47f6      R_CheckTextureNumForName_
+0000:49ef*     G_SETUP_ENDMARKER_
+0000:483c      R_TextureNumForName_FAR_
+0000:47d2*     G_SETUP_STARTMARKER_
+0000:4840      R_TextureNumForName_
+0000:485e      G_InitNew_
+0000:497c      G_DoLoadLevel_
 Module: r_setup.obj(r_setup.ASM)
-0000:4c82      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTS
-0000:49cc*     R_InitTextureMapping_
-0000:4c92      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTSMASKEDCALL
-0000:4c9d*     R_SETUP_ENDMARKER_
-0000:4bd0      R_ExecuteSetViewSize_
-0000:49cc*     R_SETUP_STARTMARKER_
-0000:4c8a      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTSSPANCALL
+0000:4ca6      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTS
+0000:49f0*     R_InitTextureMapping_
+0000:4cb6      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTSMASKEDCALL
+0000:4cc1*     R_SETUP_ENDMARKER_
+0000:4bf4      R_ExecuteSetViewSize_
+0000:49f0*     R_SETUP_STARTMARKER_
+0000:4cae      _SELFMODIFY_R_WRITEBACKVIEWCONSTANTSSPANCALL
 Module: s_sbsfx.obj(s_sbsfx.ASM)
-0000:5721      SB_SetPlaybackRate_
-0000:59b2      SB_Shutdown_
-0000:523a      SFX_PlayPatch_
-0000:5974*     SB_WriteMixer_
-0000:58f8*     out_21_and_exit
-0000:4cb4      _SB_OldInt
-0000:4cbb      _SB_OriginalVoiceVolumeLeft
-0000:4cc6*     _sfx_mix_table
-0000:503a*     S_UpdateLRUCache_
-0000:57a1      SB_ServiceInterrupt_
-0000:4cb3      _sb_dma_8
-0000:4f30      S_DecreaseRefCountFar_
-0000:4c9e      _SB_DSP_Version
-0000:5625*     SB_Service_Mix11Khz_
-0000:4ecd      _IRQ_TO_INTERRUPT_MAP
-0000:5476*     SB_Service_Mix22Khz_
-0000:5985*     SB_RestoreVoiceVolume_
-0000:4f34*     S_DecreaseRefCount_
-0000:594f      SB_ResetDSP_
-0000:4cb9*     _SB_IntController1Mask
-0000:5934      SB_StopPlayback_
-0000:4cb8      _SB_IntController2Mask
-0000:4cbc      _SB_OriginalVoiceVolumeRight
-0000:5451*     S_NormalizeSfxVolume_
-0000:59d6*     S_SBFX_ENDMARKER_
-0000:5910*     SB_DMA_EndTransfer_
-0000:4eed*     S_IncreaseRefCount_
-0000:5900      SB_DMA_VerifyChannel_
-0000:4cba      _SB_MixerType
-0000:5843      SB_WriteDSP_
-0000:4c9e*     S_SBFX_STARTMARKER_
-0000:52d1*     S_LoadSoundIntoCache_
-0000:517b*     S_EvictSFXPage_
-0000:5861      S_InitSFXCache_
-0000:4edd      SB_DSP1xx_BeginPlayback_
-0000:4faf*     S_MoveCacheItemBackOne_
-0000:4ca0      _SB_CardActive
-0000:5825      SB_ReadDSP_
-0000:5082*     S_MarkSFXPageMRU_
-0000:58b8*     SB_DisableInterrupt_
+0000:5745      SB_SetPlaybackRate_
+0000:59d6      SB_Shutdown_
+0000:525e      SFX_PlayPatch_
+0000:5998*     SB_WriteMixer_
+0000:591c*     out_21_and_exit
+0000:4cd8      _SB_OldInt
+0000:4cdf      _SB_OriginalVoiceVolumeLeft
+0000:4cea*     _sfx_mix_table
+0000:505e*     S_UpdateLRUCache_
+0000:57c5      SB_ServiceInterrupt_
+0000:4cd7      _sb_dma_8
+0000:4f54      S_DecreaseRefCountFar_
+0000:4cc2      _SB_DSP_Version
+0000:5649*     SB_Service_Mix11Khz_
+0000:4ef1      _IRQ_TO_INTERRUPT_MAP
+0000:549a*     SB_Service_Mix22Khz_
+0000:59a9*     SB_RestoreVoiceVolume_
+0000:4f58*     S_DecreaseRefCount_
+0000:5973      SB_ResetDSP_
+0000:4cdd*     _SB_IntController1Mask
+0000:5958      SB_StopPlayback_
+0000:4cdc      _SB_IntController2Mask
+0000:4ce0      _SB_OriginalVoiceVolumeRight
+0000:5475*     S_NormalizeSfxVolume_
+0000:59fa*     S_SBFX_ENDMARKER_
+0000:5934*     SB_DMA_EndTransfer_
+0000:4f11*     S_IncreaseRefCount_
+0000:5924      SB_DMA_VerifyChannel_
+0000:4cde      _SB_MixerType
+0000:5867      SB_WriteDSP_
+0000:4cc2*     S_SBFX_STARTMARKER_
+0000:52f5*     S_LoadSoundIntoCache_
+0000:519f*     S_EvictSFXPage_
+0000:5885      S_InitSFXCache_
+0000:4f01      SB_DSP1xx_BeginPlayback_
+0000:4fd3*     S_MoveCacheItemBackOne_
+0000:4cc4      _SB_CardActive
+0000:5849      SB_ReadDSP_
+0000:50a6*     S_MarkSFXPageMRU_
+0000:58dc*     SB_DisableInterrupt_
 Module: f_file.obj(f_file.ASM)
-0000:5c19      locallib_fclosefromfar_
-0000:5c3f      locallib_fclose_
-0000:5b33      locallib_fopenfromfar_nobuffer_
-0000:5c3f      doclose_
-0000:5b37      locallib_fopen_nobuffering_
-0000:5cac*     locallib_reset_buffer_
-0000:5aaf      locallib_fread_
-0000:5aad      locallib_fread_nearsegment_
-0000:5c81*     locallib_update_buffer_
-0000:5aa2      locallib_freadfromfar_
-0000:5a6e      locallib_fwrite_
-0000:59d6*     F_FILE_STARTMARKER_
-0000:5d80      locallib_ftell_
-0000:5b49      locallib_fopen_
-0000:5d58      locallib_fseekfromfar_
-0000:5cba      locallib_fseek_
-0000:5bfd*     do_lseek_end
-0000:5de9*     F_FILE_ENDMARKER_
+0000:5c3d      locallib_fclosefromfar_
+0000:5c63      locallib_fclose_
+0000:5b57      locallib_fopenfromfar_nobuffer_
+0000:5c63      doclose_
+0000:5b5b      locallib_fopen_nobuffering_
+0000:5cd0*     locallib_reset_buffer_
+0000:5ad3      locallib_fread_
+0000:5ad1      locallib_fread_nearsegment_
+0000:5ca5*     locallib_update_buffer_
+0000:5ac6      locallib_freadfromfar_
+0000:5a92      locallib_fwrite_
+0000:59fa*     F_FILE_STARTMARKER_
+0000:5da4      locallib_ftell_
+0000:5b6d      locallib_fopen_
+0000:5d7c      locallib_fseekfromfar_
+0000:5cde      locallib_fseek_
+0000:5c21*     do_lseek_end
+0000:5e0d*     F_FILE_ENDMARKER_
 Module: w_wad.obj(w_wad.ASM)
-0000:5fec      W_CacheLumpNumDirect_
-0000:5efe      W_GetNumForNameFarString_
-0000:5f6e      W_ReadLump_
-0000:5f2c      W_LumpLength_
-0000:5ff0      W_CacheLumpNumDirectWithOffset_
-0000:5e10      W_CheckNumForName_
-0000:5f14      W_GetNumForName_
-0000:6105*     W_WAD_ENDMARKER_
-0000:5fe0      W_CacheLumpNameDirectFarString_
-0000:6008      W_CacheLumpNumDirectFragment_
-0000:5ea4      SELFMODIFY_start_lump_for_search
-0000:5dea*     W_WAD_STARTMARKER_
-0000:5ec4      SELFMODIFY_end_lump_for_search
-0000:6038*     I_BeginRead_
-0000:5e0e      W_CheckNumForNameFarString_
-0000:5fe8      W_CacheLumpNameDirect_
-0000:60b2*     I_EndRead_
-0000:5e0a      W_CheckNumForNameFar_
+0000:6010      W_CacheLumpNumDirect_
+0000:5f22      W_GetNumForNameFarString_
+0000:5f92      W_ReadLump_
+0000:5f50      W_LumpLength_
+0000:6014      W_CacheLumpNumDirectWithOffset_
+0000:5e34      W_CheckNumForName_
+0000:5f38      W_GetNumForName_
+0000:6129*     W_WAD_ENDMARKER_
+0000:6004      W_CacheLumpNameDirectFarString_
+0000:602c      W_CacheLumpNumDirectFragment_
+0000:5ec8      SELFMODIFY_start_lump_for_search
+0000:5e0e*     W_WAD_STARTMARKER_
+0000:5ee8      SELFMODIFY_end_lump_for_search
+0000:605c*     I_BeginRead_
+0000:5e32      W_CheckNumForNameFarString_
+0000:600c      W_CacheLumpNameDirect_
+0000:60d6*     I_EndRead_
+0000:5e2e      W_CheckNumForNameFar_
 Module: v_video.obj(v_video.ASM)
-0000:6136      V_DrawFullscreenPatch_
-0000:6116      V_DrawFullscreenPatch_FromIntermission_
-0000:612c      V_DrawFullscreenPatch_FromMenu_
-0000:6106      R_FillBackScreen_ForceBufferRedraw_
+0000:615a      V_DrawFullscreenPatch_
+0000:613a      V_DrawFullscreenPatch_FromIntermission_
+0000:6150      V_DrawFullscreenPatch_FromMenu_
+0000:612a      R_FillBackScreen_ForceBufferRedraw_
 Module: z_zone.obj(z_zone.ASM)
-0000:61fe      _codestartposition
-0000:6276      Z_QuickMapPhysics_
-0000:621a      Z_QuickMapMusicPageFrame_
-0000:6216      _musdriverstartposition
-0000:640e      Z_QuickMapUnmapAll_
-0000:624c      Z_QuickMapWADPageFrame_
-0000:6330      Z_QuickMapRenderPlanes_
-0000:6230      Z_QuickMapSFXPageFrame_
-0000:62ee      Z_QuickMapStatus_
-0000:62c8      Z_QuickMapRender_
-0000:631a      Z_QuickMapScratch_5000_
-0000:64a0*     CopyString13_Zonelocal_
-0000:63b6      Z_QuickMapMenu_
-0000:63a0      Z_QuickMapPalette_
-0000:6216      _codestartposition_END
-0000:6458      Z_SetOverlay_
-0000:629c      Z_QuickMapPhysics_FunctionAreaOnly_
-0000:6237      Z_QuickMapSFXPageFrame_NoCheck_
-0000:644b      _doomcode_filename
-0000:6368      Z_QuickMapUndoFlatCache_
-0000:62b2      Z_QuickMapDemo_
-0000:63d8      Z_QuickMapIntermission_
+0000:6222      _codestartposition
+0000:629a      Z_QuickMapPhysics_
+0000:623e      Z_QuickMapMusicPageFrame_
+0000:623a      _musdriverstartposition
+0000:6432      Z_QuickMapUnmapAll_
+0000:6270      Z_QuickMapWADPageFrame_
+0000:6354      Z_QuickMapRenderPlanes_
+0000:6254      Z_QuickMapSFXPageFrame_
+0000:6312      Z_QuickMapStatus_
+0000:62ec      Z_QuickMapRender_
+0000:633e      Z_QuickMapScratch_5000_
+0000:64c4*     CopyString13_Zonelocal_
+0000:63da      Z_QuickMapMenu_
+0000:63c4      Z_QuickMapPalette_
+0000:623a      _codestartposition_END
+0000:647c      Z_SetOverlay_
+0000:62c0      Z_QuickMapPhysics_FunctionAreaOnly_
+0000:625b      Z_QuickMapSFXPageFrame_NoCheck_
+0000:646f      _doomcode_filename
+0000:638c      Z_QuickMapUndoFlatCache_
+0000:62d6      Z_QuickMapDemo_
+0000:63fc      Z_QuickMapIntermission_
 
 
                         +-----------------------+
@@ -374,6 +374,6 @@ Module: z_zone.obj(z_zone.ASM)
                         +-----------------------+
 
 Stack size:  0400 (1024.)
-Memory size:  73d0 (29648.)
+Memory size:  73f0 (29680.)
 Entry point address: 0000:0000
-Link time: 00:00.10
+Link time: 00:00.64

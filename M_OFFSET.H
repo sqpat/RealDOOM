@@ -1,4 +1,4 @@
-#define R_DrawMasked24Offset                    0x1106
+#define R_DrawMasked24Offset                    0x1064
 #define R_DrawMasked16Offset                    0x1491
 #define R_DrawMasked0Offset                     0x140A
 #define R_DrawMaskedFLOffset                    0x13F1
@@ -24,10 +24,10 @@
 #define R_DrawSkyColumnFLOffset                 0x0
 #define R_DrawSkyPlaneFLOffset                  0x294
 #define R_DrawSkyPlaneDynamicFLOffset           0x294
-#define R_WriteBackViewConstants24Offset        0x39A6
-#define R_RenderPlayerView24Offset              0x3750
-#define R_GetCompositeTexture24Offset           0x3464
-#define R_GetPatchTexture24Offset               0x33D6
+#define R_WriteBackViewConstants24Offset        0x34C0
+#define R_RenderPlayerView24Offset              0x326A
+#define R_GetCompositeTexture24Offset           0x2F7E
+#define R_GetPatchTexture24Offset               0x2EF0
 #define R_WriteBackViewConstants16Offset        0x33E2
 #define R_RenderPlayerView16Offset              0x3265
 #define R_GetCompositeTexture16Offset           0x2F4F
@@ -50,8 +50,8 @@
 #define P_SpawnMapThingOffset                   0x2D02
 #define P_SpawnSpecialsOffset                   0x7EF2
 #define AM_DrawerOffset                         0x97F7
-#define S_StartSoundFarOffset                   0xB948
-#define S_StartOffset                           0xBA29
+#define S_StartSoundFarOffset                   0xB722
+#define S_StartOffset                           0xB803
 #define M_InitOffset                            0x1182
 #define M_ResponderOffset                       0xD57
 #define M_DrawPauseOffset                       0x1364
@@ -65,7 +65,7 @@
 #define R_DrawSpan16CodeSize           0xF64
 #define R_DrawSpan0CodeSize            0x63D
 #define R_DrawSpanFLCodeSize           0x594
-#define R_DrawFuzzColumn24CodeSize     0x194C
+#define R_DrawFuzzColumn24CodeSize     0x18AC
 #define R_DrawFuzzColumn16CodeSize     0x18D9
 #define R_DrawFuzzColumn0CodeSize      0x1845
 #define R_DrawFuzzColumnFLCodeSize     0x180B
@@ -76,12 +76,12 @@
 #define R_DrawSkyColumnCodeSize        0xD7C
 #define R_DrawSkyColumnFLCodeSize      0x303
 #define M_MenuCodeSize                 0x1555
-#define R_BSP24CodeSize                0x3F10
+#define R_BSP24CodeSize                0x3A30
 #define R_BSP16CodeSize                0x371C
 #define R_BSP0CodeSize                 0x364B
 #define R_BSPFLCodeSize                0x35F5
 #define WI_StuffCodeSize               0x1141
-#define PhysicsCodeSize                0xBAB4
+#define PhysicsCodeSize                0xB88E
 #define WipeCodeSize                   0x5FA
 #define FinaleCodeSize                 0xB97
 #define SaveLoadCodeSize               0xB8F

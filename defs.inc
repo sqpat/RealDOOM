@@ -1933,8 +1933,8 @@ _BASEXSCALE_OFFSET_R_BSP = 098h
 
 
 ; TODO put this somewhere else
-REQUIRE_FPU = 0
-
+REQUIRE_FPU = 1
+DO_FPATAN_RPTA = 1
 
 
 INCLUDE asmtypes.inc
